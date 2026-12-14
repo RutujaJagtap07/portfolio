@@ -1,0 +1,233 @@
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" (click)="closeMenu()">
+      <span class="brand-mark">{{ initials }}</span>
+      <span>{{ profile.name }}</span>
+    </a>
+
+    <button class="icon-btn menu-btn" type="button" (click)="menuOpen.set(!menuOpen())"
+            [attr.aria-expanded]="menuOpen()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="links" [class.open]="menuOpen()">
+      <a href="#about" (click)="closeMenu()">About</a>
+      <a href="#skills" (click)="closeMenu()">Skills</a>
+      <a href="#experience" (click)="closeMenu()">Experience</a>
+      <a href="#projects" (click)="closeMenu()">Projects</a>
+      <a href="#education" (click)="closeMenu()">Education</a>
+      <a href="#contact" (click)="closeMenu()">Contact</a>
+      <button class="theme-btn" type="button" (click)="toggleTheme()">
+        {{ theme() === 'dark' ? 'Light mode' : 'Dark mode' }}
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="container hero-inner">
+      @if (profile.photo) {
+        <img class="photo" [src]="profile.photo" [alt]="'Photo of ' + profile.name" width="168" height="168">
+      }
+      <div class="hero-text">
+      <p class="eyebrow">{{ profile.location }}</p>
+      <h1>{{ profile.name }}</h1>
+      <p class="role">{{ profile.role }}</p>
+      <p class="tagline">{{ profile.tagline }}</p>
+
+      <div class="actions">
+        @for (r of profile.resumes; track r.file) {
+          <a class="btn primary" [href]="r.file" download>Download {{ r.label }}</a>
+        }
+        <a class="btn" [href]="profile.linkedin" target="_blank" rel="noopener">LinkedIn</a>
+        @if (profile.github) {
+          <a class="btn" [href]="profile.github" target="_blank" rel="noopener">GitHub</a>
+        }
+        @for (c of profile.codingProfiles; track c.url) {
+          <a class="btn" [href]="c.url" target="_blank" rel="noopener">{{ c.label }}</a>
+        }
+        <a class="btn" [href]="'mailto:' + profile.email">Email me</a>
+      </div>
+      </div>
+
+      <dl class="stats">
+        @for (s of profile.stats; track s.label) {
+          <div class="stat">
+            <dt>{{ s.label }}</dt>
+            <dd>{{ s.value }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="container narrow">
+      <h2>About me</h2>
+      @for (para of profile.about; track $index) {
+        <p>{{ para }}</p>
+      }
+      @if (profile.learning) {
+        <p><strong>Currently learning:</strong> {{ profile.learning }}</p>
+      }
+      @if (profile.languages.length) {
+        <p><strong>Languages:</strong> {{ profile.languages.join(', ') }}</p>
+      }
+    </div>
+  </section>
+
+  <section id="skills" class="alt">
+    <div class="container">
+      <h2>Skills</h2>
+      <div class="grid skills-grid">
+        @for (group of profile.skills; track group.title) {
+          <article class="card">
+            <h3>{{ group.title }}</h3>
+            <ul class="chips">
+              @for (item of group.items; track item) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="container narrow">
+      <h2>Experience</h2>
+      <article class="card job">
+        <div class="job-head">
+          <div>
+            <h3>{{ profile.experience.title }}</h3>
+            <p class="company">{{ profile.experience.company }} · {{ profile.experience.place }}</p>
+          </div>
+          <p class="period">{{ profile.experience.period }}</p>
+        </div>
+        <p class="muted">{{ profile.experience.domain }}</p>
+        <ul class="points">
+          @for (point of profile.experience.points; track $index) {
+            <li>{{ point }}</li>
+          }
+        </ul>
+        @if (profile.awards.length) {
+          <h4>Awards and recognition</h4>
+          <ul class="points">
+            @for (a of profile.awards; track a) {
+              <li>{{ a }}</li>
+            }
+          </ul>
+        }
+      </article>
+    </div>
+  </section>
+
+  <section id="projects" class="alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>Projects</h2>
+        <div class="filters" role="group" aria-label="Filter projects">
+          @for (f of filters; track f) {
+            <button type="button" class="filter" [class.active]="filter() === f"
+                    [attr.aria-pressed]="filter() === f" (click)="filter.set(f)">{{ f }}</button>
+          }
+        </div>
+      </div>
+
+      <div class="grid projects-grid">
+        @for (project of projects(); track project.name) {
+          <article class="card project">
+            <p class="kind" [class.personal]="project.kind === 'Personal'">{{ project.kind }}</p>
+            <h3>{{ project.name }}</h3>
+            <p>{{ project.summary }}</p>
+            <ul class="points">
+              @for (point of project.points; track $index) {
+                <li>{{ point }}</li>
+              }
+            </ul>
+            <ul class="chips small">
+              @for (t of project.tech; track t) {
+                <li>{{ t }}</li>
+              }
+            </ul>
+            @if (project.link) {
+              <a class="project-link" [href]="project.link" target="_blank" rel="noopener">View project →</a>
+            }
+          </article>
+        } @empty {
+          <p class="muted">No projects in this group yet.</p>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="container narrow">
+      <h2>Education and certification</h2>
+      <ul class="edu">
+        @for (e of profile.education; track e.title) {
+          <li>
+            <div>
+              <strong>{{ e.title }}</strong>
+              <span class="muted">{{ e.place }}</span>
+            </div>
+            @if (e.year) {
+              <span class="period">{{ e.year }}</span>
+            }
+          </li>
+        }
+        @for (c of profile.certificates; track c.title) {
+          <li>
+            <div>
+              <strong>
+                @if (c.link) {
+                  <a [href]="c.link" target="_blank" rel="noopener">{{ c.title }}</a>
+                } @else {
+                  {{ c.title }}
+                }
+              </strong>
+              <span class="muted">{{ c.issuer }}</span>
+            </div>
+            @if (c.year) {
+              <span class="period">{{ c.year }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="contact" class="alt">
+    <div class="container narrow contact">
+      <h2>Contact</h2>
+      <p>I am open to Angular Developer and Java Full Stack Developer roles. The quickest way to reach me is by email or LinkedIn.</p>
+      @if (profile.noticePeriod || profile.workPreference) {
+        <dl class="facts">
+          @if (profile.noticePeriod) {
+            <div><dt>Notice period</dt><dd>{{ profile.noticePeriod }}</dd></div>
+          }
+          @if (profile.workPreference) {
+            <div><dt>Work preference</dt><dd>{{ profile.workPreference }}</dd></div>
+          }
+        </dl>
+      }
+      <div class="actions">
+        <a class="btn primary" [href]="'mailto:' + profile.email">{{ profile.email }}</a>
+        <a class="btn" [href]="profile.linkedin" target="_blank" rel="noopener">LinkedIn profile</a>
+        @if (profile.github) {
+          <a class="btn" [href]="profile.github" target="_blank" rel="noopener">GitHub profile</a>
+        }
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p>© {{ year }} {{ profile.name }} · Built with Angular</p>
+  </div>
+</footer>
